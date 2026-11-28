@@ -1,0 +1,54 @@
+name: Create Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag name'
+        required: true
+        default: 'v1.0.0-beta.1'
+      title:
+        description: 'Release title'
+        required: true
+        default: 'L10n Vision for macOS (Beta 1)'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release via GitHub Actions Bot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat << 'BODY' > /tmp/release_notes.md
+          # L10n Vision for macOS (Beta 1)
+
+          Welcome to the first public beta of **L10n Vision**!
+
+          L10n Vision helps Flutter and Dart developers preview localized `.arb` files against Figma designs to instantly spot layout overflows before shipping.
+
+          ### What's Included:
+          - **Free Evaluation Tier**: 3 full design extractions included out-of-the-box.
+          - **Visual Overflow Detection**: See exactly where translated text clips or overflows your design bounds.
+          - **Instant Google Sign-In**: Quick authentication directly through your default browser.
+
+          ### How to Install:
+          1. Download **[L10n-Vision-macOS.dmg](https://github.com/bharatsoftlogix/l10n-vision-builds/releases/latest/download/L10n-Vision-macOS.dmg)**.
+          2. Open the `.dmg` and drag **L10n Vision** to your **/Applications** folder.
+          3. **First launch on Mac:**
+             Because this is an early beta downloaded outside the App Store, macOS may show a standard *"cannot be opened"* notice:
+             - Go to **System Settings** > **Privacy & Security**.
+             - Scroll down and click **Open Anyway**.
+          4. When prompted by macOS Keychain, enter your Mac password and choose **Always Allow** to securely save your login session.
+          BODY
+
+          gh release create "${{ inputs.tag }}" \
+            --title "${{ inputs.title }}" \
+            --notes-file /tmp/release_notes.md \
+            --latest
